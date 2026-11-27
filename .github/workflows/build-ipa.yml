@@ -13,12 +13,13 @@ jobs:
       - name: Build archive
         run: |
           xcodebuild -scheme HTMLGameApp -sdk iphoneos -configuration Release -destination "generic/platform=iOS" archive -archivePath build/HTMLGameApp.xcarchive
-      - name: Export IPA
+      - name: Package IPA
         run: |
-          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' '<plist version="1.0"><dict><key>method</key><string>ad-hoc</string><key>signingStyle</key><string>automatic</string></dict></plist>' > build/ExportOptions.plist
-          xcodebuild -exportArchive -archivePath build/HTMLGameApp.xcarchive -exportPath build/ipa -exportOptionsPlist build/ExportOptions.plist
+          mkdir -p Payload
+          cp -R build/HTMLGameApp.xcarchive/Products/Applications/*.app Payload/
+          zip -r build/HTMLGameApp.ipa Payload
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: HTMLGameApp-ipa
-          path: build/ipa/*.ipa
+          path: build/HTMLGameApp.ipa
